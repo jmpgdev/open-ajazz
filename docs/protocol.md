@@ -3,8 +3,20 @@
 > Especificación propia y fuente de verdad del driver. Fecha: 2026-12-21.
 > Binario de referencia: `SDLibrary1.dll` v1.0.25.609 (SHA-256 `bb9b3df9…`), del instalador v3.10.200.0420.
 
-**Estados:** `estático` = leído en el binario (ensamblado o descompilado) · `patrón` = deducido por analogía con funciones verificadas · `comunidad` = solo lo afirman terceros · `hipótesis`.
-Ningún dato está aún verificado con una captura USB real.
+**Estados:** `captura` = observado en tráfico real (Frida sobre el software oficial) · `estático` = leído en el binario (ensamblado o descompilado) · `patrón` = deducido por analogía con funciones verificadas · `comunidad` = solo lo afirman terceros · `hipótesis`.
+
+## 0. Unidad de referencia (captura, 2026-12-21)
+
+| Dato | Valor |
+|---|---|
+| VID / PID | **`0x0300` / `0x3010`** (interfaz `MI_00`) |
+| Cadena de producto | `HOTSPOTEKUSB HID DEMO` (genérica de Mirabox/HotSpot) |
+| Software | "Stream Dock AJAZZ Global", instalado (versión más nueva que la del instalador analizado) |
+| Salida (host → disp.) | 1 B de report ID `0x00` + **1024 B** |
+| Entrada (disp. → host) | **512 B** |
+| Botones | 15 con pantalla (3 × 5) + franja vertical a la derecha, sin botón |
+
+> Esta unidad **no** es el AKP153 original (`0x5548/0x6674`, paquetes de 512 B). El driver debe tratar el tamaño de paquete como parámetro de cada modelo.
 
 ## 1. Transporte
 
@@ -58,7 +70,40 @@ off: 0  1  2  3  4  5  6  7  8  9  10 11 12 13 …
 
 Pendiente: si hay que esperar un `ACK` entre los pasos y cuál es el formato exacto del JPEG. Según la comunidad: unos 96 px, rotado 90° y sin EXIF.
 
+### Secuencia de arranque observada (captura)
+
+Al abrir el dispositivo (`hid_open_path`), el software envía, sin esperar respuestas:
+
+1. `CRT..DIS`
+2. `CRT..LIG` + `19` (brillo 25)
+3. **`CRT..QUCMD` + `11 11 00 11 00 11`** (bytes 5–9 = `QUCMD`, 10–15 = parámetros; significado pendiente)
+4. `CRT..LIG` + `19`
+5. `CRT..CLE` + `FF`
+6. 18 × (`CRT..BAT` + tamaño + tecla, y el JPEG en trozos), en orden 13,10,7,4,1,14,11,8,5,2,15,12,9,6,3,16,17,18
+7. **Un único `CRT..STP`** para las 18 imágenes
+
+En esta versión **no se ve el handshake `HAN` suelto**. Después, `CRT..CONNECT` cada **10 s** como keep-alive. Las teclas animadas se refrescan con `BAT`+JPEG+`STP` por cada fotograma (hasta ~30 fps por tecla).
+
 ## 3. Mensajes de entrada (dispositivo → host)
+
+### Mapa de teclas (captura)
+
+Vista frontal; el índice es el byte 9 del evento:
+
+```
+┌────┬────┬────┬────┬────┐ ┌──┐
+│ 13 │ 10 │  7 │  4 │  1 │ │16│
+├────┼────┼────┼────┼────┤ ├──┤
+│ 14 │ 11 │  8 │  5 │  2 │ │17│   16–18: franja vertical (solo imagen, sin botón)
+├────┼────┼────┼────┼────┤ ├──┤
+│ 15 │ 12 │  9 │  6 │  3 │ │18│
+└────┴────┴────┴────┴────┘ └──┘
+```
+
+Los índices van **por columnas, de derecha a izquierda y de arriba abajo**. Se verificaron 12 de las 15 teclas; las otras 3 (10, 15 y 3) encajan con el patrón. Los índices de imagen (`BAT`) coinciden con los de evento.
+
+- Byte 10: **`01` = pulsar, `00` = soltar** (captura). Al mantener pulsada una tecla no llegan eventos repetidos: solo se recibe la liberación al soltar.
+- `hid_read_timeout` devuelve `-1` de forma intermitente y se pierde algún evento. El software lo tolera (lo trata como `ERROR_IO_PENDING` y reintenta). El driver debe tolerarlo también.
 
 `SDDevice::readDataFromHidDevice` los distingue por su prefijo (offsets sin report ID):
 
@@ -85,4 +130,9 @@ Además:
 - [ ] Bytes exactos de `sendDisconnectCommand`, `sendLogoSizeCommand`, `sendChangeDirectionCommand`, `addQUCMDCommand` y `getHardwareFirmwareVersion` (feature report).
 - [ ] Valores de pulsar y soltar en el byte 10 y mapa de índices de tecla.
 - [ ] Control de flujo: ¿cuándo espera el software un `ACK` (QWaitCondition en `this+0xd8`)?
-- [ ] Verificar todo lo anterior con una captura USB del software oficial.
+- [x] Verificado con captura (Frida): trama, `BAT`/`STP`, `CLE FF`, `LIG`, `DIS`, `CONNECT`, eventos de tecla, VID/PID.
+- [ ] Significado de `QUCMD 11 11 00 11 00 11`.
+- [ ] Flujo de apagado y encendido de pantalla (`HAN`/`DIS`) y de cierre del software.
+- [ ] Confirmar las teclas 3, 10 y 15 en una captura sin pérdidas.
+
+> **Lección aprendida:** enganchar `hid_write` con Frida mientras hay animaciones (~300 escrituras/s) frena el hilo de escritura y **cuelga el firmware**, que pasa a "Dispositivo USB desconocido" hasta que se desenchufa. Para ver el tráfico de salida conviene una captura pasiva (USBPcap) o quitar antes las teclas animadas.

@@ -42,6 +42,14 @@ work/                  # IGNORADO: extracciones y salidas temporales
   5. Logs incluidos por error (`2025.5.28.log`, `2025.5.30.log`), que pueden contener trazas del protocolo.
 - Datos de la comunidad (sin verificar en el binario): VID `0x5548`/`0x0300`, PID `0x6674` (AKP153), `0x1010` (E), `0x1020` (R); paquetes de 512 B; cabecera `00 'CRT' 00 00`; comandos `DIS LIG CONNECT CLE HAN BAT STP LOG`; respuesta `ACK\0\0OK`; código de tecla en el byte 9 del informe de entrada. Tabla completa en el README.
 
+## Análisis dinámico (Frida remoto)
+
+- La persona usuaria ejecuta en su Windows el software oficial y `frida-server` (17.x, puerto 27042, solo en la red local). El agente se conecta desde el Mac con las herramientas Frida de REA (`remote.address`). La IP y el token se piden en cada sesión y no se guardan en el repositorio.
+- hidapi va enlazado dentro de `SDLibrary1.dll`, que exporta `hid_write`, `hid_read_timeout`, `hid_open_path`, etc.
+- **No enganchar `hid_write` mientras haya teclas animadas**: cuelga el firmware (se recupera desenchufando). Engancharse a las lecturas es seguro. Para ver el tráfico de salida, usar USBPcap o quitar antes las animaciones.
+- No desenganchar mientras el hilo de lectura está dentro de un hook, salvo que se haya avisado: puede cortar la comunicación.
+- Las capturas van a `work/captures/` (no versionado). Al repositorio solo llegan los resultados en `docs/protocol.md`.
+
 ## Herramientas
 
 - Disponibles en el Mac: `7z`/`7zz`, `strings`, `shasum` y el servidor MCP **rea** (desensamblado/descompilación, `open_binary`, `procedure_pseudo_code`, `search_strings`, `inspect_pe_resources`, `xrefs`…). Cierra las sesiones con `close_binary`.
