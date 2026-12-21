@@ -84,7 +84,12 @@ impl System {
         {
             spawn(Command::new("open").args(["-a", app]))
         }
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        {
+            // `start` resuelve nombres registrados (p. ej. "notepad") y rutas.
+            spawn(Command::new("cmd").args(["/C", "start", "", app]))
+        }
+        #[cfg(not(any(target_os = "macos", windows)))]
         {
             spawn(&mut Command::new(app))
         }
@@ -96,7 +101,16 @@ impl System {
             let script = format!("quit app \"{}\"", app.replace('"', "\\\""));
             spawn(Command::new("osascript").args(["-e", &script]))
         }
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
+        {
+            let image = if app.to_lowercase().ends_with(".exe") {
+                app.to_string()
+            } else {
+                format!("{app}.exe")
+            };
+            spawn(Command::new("taskkill").args(["/IM", &image]))
+        }
+        #[cfg(not(any(target_os = "macos", windows)))]
         {
             spawn(Command::new("pkill").args(["-x", app]))
         }
@@ -105,11 +119,30 @@ impl System {
     pub fn play_audio(&mut self, path: &std::path::Path) -> Result<()> {
         self.stop_audio();
         #[cfg(target_os = "macos")]
-        let mut cmd = Command::new("afplay");
-        #[cfg(not(target_os = "macos"))]
-        let mut cmd = Command::new("paplay");
-        let child = cmd
-            .arg(path)
+        let mut cmd = {
+            let mut c = Command::new("afplay");
+            c.arg(path);
+            c
+        };
+        #[cfg(windows)]
+        let mut cmd = {
+            // SoundPlayer solo admite WAV.
+            let p = path.to_string_lossy().replace('\'', "''");
+            let mut c = Command::new("powershell");
+            c.args([
+                "-NoProfile",
+                "-Command",
+                &format!("(New-Object Media.SoundPlayer '{p}').PlaySync()"),
+            ]);
+            c
+        };
+        #[cfg(not(any(target_os = "macos", windows)))]
+        let mut cmd = {
+            let mut c = Command::new("paplay");
+            c.arg(path);
+            c
+        };
+        let child = no_window(&mut cmd)
             .spawn()
             .with_context(|| format!("reproducir {}", path.display()))?;
         self.audio = Some(child);
@@ -128,8 +161,19 @@ impl System {
     }
 }
 
+/// En Windows, evita que cada proceso auxiliar abra una consola.
+fn no_window(cmd: &mut Command) -> &mut Command {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd
+}
+
 fn spawn(cmd: &mut Command) -> Result<()> {
-    let mut child = cmd.spawn().with_context(|| format!("{cmd:?}"))?;
+    let mut child = no_window(cmd).spawn().with_context(|| format!("{cmd:?}"))?;
     // Recoger el proceso en segundo plano para no dejar zombis.
     std::thread::spawn(move || {
         let _ = child.wait();

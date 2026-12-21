@@ -55,7 +55,8 @@ work/                  # IGNORADO: extracciones y salidas temporales
 ## Herramientas
 
 - Disponibles en el Mac: `7z`/`7zz`, `strings`, `shasum` y el servidor MCP **rea** (desensamblado/descompilación, `open_binary`, `procedure_pseudo_code`, `search_strings`, `inspect_pe_resources`, `xrefs`…). Cierra las sesiones con `close_binary`.
-- No instaladas: `cargo`/`rustup`, `innoextract`, `rizin`, Ghidra. Se instalan cuando haga falta y con permiso.
+- Rust estable con `rustup` de Homebrew (añadir `/opt/homebrew/opt/rustup/bin` al `PATH`), target `x86_64-pc-windows-gnu` y `mingw-w64` para compilar a Windows.
+- No instaladas: `innoextract`, `rizin`. Se instalan cuando haga falta y con permiso.
 - Para capturas USB: Wireshark + USBPcap en la VM Windows, o `usbmon` en Linux con mirajazz como referencia.
 
 ## Flujo de trabajo para el agente
@@ -84,7 +85,7 @@ work/                  # IGNORADO: extracciones y salidas temporales
 - [ ] ¿Cómo se trocea la imagen tras `BAT` (longitud, índice, tamaño de cada trozo)?
 - [ ] ¿Qué comandos de `SDLibrary1` no aparecen en los proyectos de la comunidad?
 - [ ] Licencias de mirajazz y ajazz-sdk antes de decidir si se usan como dependencia.
-- [ ] Lenguaje y licencia definitivos del proyecto.
+- [x] Lenguaje y licencia: Rust, licencia doble MIT o Apache-2.0.
 - [ ] Significado de cada byte de `QUCMD` (`11 11 00 11 00 11` en el arranque).
 - [ ] Bytes de apagado/encendido de pantalla (`devsleep`, "Automatic screen off") y si `HAN` sigue vigente en v3: capturar con USBPcap.
 - [ ] Analizar la `SDLibrary1.dll` instalada (3.10.195), que es la que genera el tráfico capturado.

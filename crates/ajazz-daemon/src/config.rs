@@ -345,9 +345,13 @@ mod tests {
 
     #[test]
     fn example_config_parses() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/config.toml");
-        let cfg = Config::load(&path).unwrap();
-        assert!(cfg.scenes.len() >= 2);
+        for name in ["config.toml", "config-windows.toml"] {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("examples")
+                .join(name);
+            let cfg = Config::load(&path).unwrap();
+            assert!(cfg.scenes.len() >= 2, "{name}");
+        }
     }
 
     #[test]

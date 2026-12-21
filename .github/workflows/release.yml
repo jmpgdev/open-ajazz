@@ -1,0 +1,156 @@
+name: Release
+
+# Se lanza al subir una etiqueta vX.Y.Z. Compila ajazzd para cada plataforma,
+# empaqueta binario + ejemplos + documentación y crea un *borrador* de release
+# en GitHub para revisarlo antes de publicarlo.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta existente a (re)compilar, p. ej. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  version:
+    name: Comprobar versión
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: La etiqueta coincide con Cargo.toml
+        run: |
+          cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "v${cargo_version}" != "${TAG}" ]; then
+            echo "::error::La etiqueta ${TAG} no coincide con la versión de Cargo.toml (${cargo_version})"
+            exit 1
+          fi
+
+  build:
+    name: ${{ matrix.target }}
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+            archive: tar.gz
+            config: config.toml
+          - target: aarch64-apple-darwin
+            os: macos-14
+            archive: tar.gz
+            config: config.toml
+          - target: x86_64-apple-darwin
+            os: macos-14
+            archive: tar.gz
+            config: config.toml
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            archive: zip
+            config: config-windows.toml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Dependencias de sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libudev-dev libxdo-dev libxkbcommon-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Compilar
+        run: cargo build --release --locked --target ${{ matrix.target }} -p ajazz-daemon
+
+      - name: Empaquetar
+        shell: bash
+        run: |
+          name="ajazzd-${TAG}-${{ matrix.target }}"
+          mkdir -p "dist/${name}"
+          bin="target/${{ matrix.target }}/release/ajazzd"
+          [ "${{ runner.os }}" = "Windows" ] && bin="${bin}.exe"
+          cp "${bin}" "dist/${name}/"
+          cp "crates/ajazz-daemon/examples/${{ matrix.config }}" "dist/${name}/config.toml"
+          cp README.md "dist/${name}/"
+          cp LICENSE* CHANGELOG.md "dist/${name}/" 2>/dev/null || true
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            cp packaging/linux/70-ajazz.rules "dist/${name}/"
+          fi
+          cd dist
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            7z a -tzip "${name}.zip" "${name}" > /dev/null
+          else
+            tar -czf "${name}.tar.gz" "${name}"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ajazzd-${{ matrix.target }}
+          path: dist/*.${{ matrix.archive }}
+          if-no-files-found: error
+
+  release:
+    name: Crear borrador de release
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Sumas SHA-256
+        run: |
+          cd dist
+          sha256sum ajazzd-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Notas de la versión
+        run: |
+          version="${TAG#v}"
+          # Sección del CHANGELOG de esta versión (hasta la siguiente "## ").
+          awk -v v="$version" '
+            $0 ~ "^## \\[?"v"\\]?" {on=1; next}
+            on && /^## / {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Versión ${TAG}." > notes.md
+          cat notes.md
+
+      - name: Crear o actualizar el borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$TAG" in v0.*|*-*) prerelease="--prerelease" ;; esac
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --draft $prerelease \
+              --title "open-ajazz ${TAG}" \
+              --notes-file notes.md
+          fi

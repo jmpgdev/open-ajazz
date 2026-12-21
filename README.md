@@ -79,6 +79,10 @@ Las piezas clave son `SDLibrary1.dll` y su `.pdb` (los símbolos facilitan mucho
 | 5. Prototipo | CLI mínima: enumerar, brillo, poner imagen, leer teclas |
 | 6. Daemon | Servicio residente con perfiles, acciones y configuración en ficheros |
 
+## Descargas
+
+Los binarios para Linux, macOS y Windows se publican en [Releases](https://github.com/jmpgdev/open-ajazz/releases). Cómo se genera una versión: [docs/releasing.md](docs/releasing.md). Cambios: [CHANGELOG.md](CHANGELOG.md).
+
 ## Compilar y usar
 
 Requiere Rust estable (`rustup`). En macOS con el `rustup` de Homebrew, añade `/opt/homebrew/opt/rustup/bin` al `PATH`.
@@ -124,4 +128,11 @@ Proyecto independiente, sin relación con AJAZZ ni Mirabox. La ingeniería inver
 
 ## Licencia
 
-Por decidir. Las candidatas son MIT o Apache-2.0, o ambas, como es habitual en Rust.
+Doble licencia, a tu elección:
+
+- MIT ([LICENSE-MIT](LICENSE-MIT))
+- Apache-2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+
+Salvo que indiques lo contrario, cualquier contribución que envíes para su inclusión en el proyecto se licencia de la misma forma, sin términos adicionales.
+
+La licencia cubre solo el código y la documentación propios del repositorio, no el software ni el firmware de AJAZZ.

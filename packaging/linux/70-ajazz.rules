@@ -1,0 +1,4 @@
+# Acceso sin root al AJAZZ AKP153E (V3) para el usuario con sesión activa.
+# Instalar: sudo cp 70-ajazz.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0300", ATTRS{idProduct}=="3010", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0300", ATTRS{idProduct}=="3010", MODE="0660", TAG+="uaccess"
