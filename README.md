@@ -94,7 +94,13 @@ cargo test --workspace
 ./target/release/ajazzd crates/ajazz-daemon/examples/config.toml
 ```
 
-Por defecto la configuración se lee de `~/.config/ajazz/config.toml`. El ejemplo comentado está en [crates/ajazz-daemon/examples/config.toml](crates/ajazz-daemon/examples/config.toml). En macOS, los atajos de teclado necesitan permiso de **Accesibilidad** para el terminal o el binario.
+Compilación para Windows desde macOS (requiere `rustup target add x86_64-pc-windows-gnu` y `brew install mingw-w64`; el enlazador ya está en `.cargo/config.toml`):
+
+```bash
+cargo build --release --target x86_64-pc-windows-gnu -p ajazz-daemon
+```
+
+Por defecto la configuración se lee de `~/.config/ajazz/config.toml` (en Windows, `%APPDATA%\ajazz\config.toml`; hay un ejemplo en `examples/config-windows.toml`). En Windows hay que cerrar antes la app oficial. El ejemplo comentado está en [crates/ajazz-daemon/examples/config.toml](crates/ajazz-daemon/examples/config.toml). En macOS, los atajos de teclado necesitan permiso de **Accesibilidad** para el terminal o el binario.
 
 | Crate | Función |
 |---|---|
