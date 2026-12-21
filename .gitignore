@@ -1,0 +1,16 @@
+# Material del fabricante y extracciones (nunca versionar)
+vendor/
+work/
+*.exe
+*.msi
+*.dll
+*.pdb
+*.cab
+
+# SO / editores
+.DS_Store
+.idea/
+.vscode/
+
+# Rust
+target/
