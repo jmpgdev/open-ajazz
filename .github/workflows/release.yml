@@ -48,11 +48,11 @@ jobs:
             archive: tar.gz
             config: config.toml
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-latest
             archive: tar.gz
             config: config.toml
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-latest
             archive: tar.gz
             config: config.toml
           - target: x86_64-pc-windows-msvc
