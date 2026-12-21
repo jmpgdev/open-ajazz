@@ -11,7 +11,9 @@
 |---|---|
 | VID / PID | **`0x0300` / `0x3010`** (interfaz `MI_00`) |
 | Cadena de producto | `HOTSPOTEKUSB HID DEMO` (genérica de Mirabox/HotSpot) |
-| Software | "Stream Dock AJAZZ Global", instalado (versión más nueva que la del instalador analizado) |
+| Modelo (según la app) | **AKP153E**, firmware **`V3.AKP153E.01.002`** (UI) |
+| Pantalla | **854 × 480** (UI: "Replace the boot logo") |
+| Software | "Stream Dock AJAZZ Global" 3.10.195.0902 instalado (su `SDLibrary1.dll` difiere del del instalador analizado, 3.10.200.0420) |
 | Salida (host → disp.) | 1 B de report ID `0x00` + **1024 B** |
 | Entrada (disp. → host) | **512 B** |
 | Botones | 15 con pantalla (3 × 5) + franja vertical a la derecha, sin botón |
