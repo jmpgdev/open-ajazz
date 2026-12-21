@@ -73,7 +73,7 @@ Las piezas clave son `SDLibrary1.dll` y su `.pdb` (los símbolos facilitan mucho
 |---|---|
 | 0. Investigación ✅ | Este README, el AGENTS.md y una revisión del trabajo previo |
 | 1. Extracción ✅ | Desempaquetar el MSI e inventariar binarios, versiones y símbolos |
-| 2. Análisis estático | `SDLibrary1.dll`: funciones de enumeración, framing, comandos e imágenes |
+| 2. Análisis estático 🟡 | `SDLibrary1.dll`: funciones de enumeración, framing, comandos e imágenes |
 | 3. Análisis dinámico | Capturas USB (Wireshark/USBPcap) del software oficial contrastadas con el análisis estático |
 | 4. Especificación | `docs/protocol.md`, con cada campo marcado como *verificado* o *hipótesis* |
 | 5. Prototipo | CLI mínima: enumerar, brillo, poner imagen, leer teclas |

@@ -39,6 +39,27 @@ Agrupados por la función que sugiere su nombre. El siguiente paso es descompila
 
 La lista completa de los 335 símbolos de estas clases se genera en `work/<fecha>-extract/sdlibrary1_methods.txt` (no versionado).
 
+## Funciones ya analizadas (2026-12-21, Ghidra 12.1.4 vía rea)
+
+| Dirección | Función | Resultado |
+|---|---|---|
+| `0x180018280` | `addHandshakePack` | `HAN` en 0–2, sin `CRT` |
+| `0x1800183f0` | `addHeartbeatPack` | `CRT` + `CONNECT` |
+| `0x180017a60` | `addAdjustBrightnessPack` | `CRT` + `LIG`, valor en 10 |
+| `0x180017e30` | `addClearCommand` | `CRT` + `CLE`, tecla en 11 |
+| `0x180017c80` | `addClearAllCommand` | `CRT` + `CLE` + `FF` |
+| `0x180017ff0` | `addFinishCommand` | `CRT` + `STP` |
+| `0x180019e60` / `0x18001a060` | `addScreenOffPack` / `addWakeUpScreenPack` | `CRT` + `HAN` / `CRT` + `DIS` |
+| `0x180023c20` | `sendPicSizeCommand` | `CRT` + `BAT`, tamaño u16 BE, tecla |
+| `0x180024ca0` | `sendSettingsPackHead` | `CRT` + `ICO`/`DEV` (otros modelos) |
+| `0x1800210b0` | `readDataFromHidDevice` | Parser de entrada (tecla en 9, estado en 10) |
+| `0x1800267c0` | `writeDataToHidDevice` | Troceado en bloques de `maxPacket` + report ID |
+| `0x18003ee70` | `FUN_18003ee70` (sin símbolo) | Lista blanca de modelos por cadena de producto |
+
+El resultado está consolidado en [../protocol.md](../protocol.md).
+
+Nota: Ghidra no llegó a cargar `SDLibrary1.pdb` ("load state unknown"). Los nombres vienen de las exportaciones de la DLL, así que las funciones internas aparecen como `FUN_…`.
+
 ## Siguientes pasos
 
 1. Abrir `SDLibrary1.dll` con su `.pdb` (rea, o Ghidra en una VM) y descompilar, en este orden: `addHandshakePack`, `addAdjustBrightnessPack`, `addClearCommand`, `sendPicSizeCommand`, `insertSettings`, `addFinishCommand`, `readDataFromHidDevice` y `getMaxPacket`.
