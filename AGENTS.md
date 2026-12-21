@@ -41,6 +41,8 @@ work/                  # IGNORADO: extracciones y salidas temporales
   4. `libusb-1.0.dll` v1.0.27 y `hidapi`: bibliotecas estándar, no hace falta analizarlas.
   5. Logs incluidos por error (`2025.5.28.log`, `2025.5.30.log`), que pueden contener trazas del protocolo.
 - Datos de la comunidad (sin verificar en el binario): VID `0x5548`/`0x0300`, PID `0x6674` (AKP153), `0x1010` (E), `0x1020` (R); paquetes de 512 B; cabecera `00 'CRT' 00 00`; comandos `DIS LIG CONNECT CLE HAN BAT STP LOG`; respuesta `ACK\0\0OK`; código de tecla en el byte 9 del informe de entrada. Tabla completa en el README.
+- **Unidad de referencia (captura):** AKP153E, VID/PID `0x0300/0x3010`, firmware `V3.AKP153E.01.002`, salida de 1024 B y entrada de 512 B, pantalla de 854 × 480, 15 teclas (índices por columnas, de derecha a izquierda) + franja 16–18 sin botón; `01` = pulsar, `00` = soltar. La app instalada (3.10.195) **no** es la del instalador analizado: hay que pedir su `SDLibrary1.dll` antes de sacar conclusiones finas. Detalles en [docs/protocol.md](docs/protocol.md) y en [docs/analysis/app-ui.md](docs/analysis/app-ui.md).
+- Los slots de `SDDevice` (`addQUCMDCommand`…) se invocan por señales Qt (`qt_static_metacall`), no por llamadas directas: buscar a quién llaman con xrefs no basta, hay que seguir los `connect`/`invokeMethod`.
 
 ## Análisis dinámico (Frida remoto)
 
@@ -76,10 +78,13 @@ work/                  # IGNORADO: extracciones y salidas temporales
 ## Preguntas abiertas
 
 - [ ] ¿Qué VID usa cada variante (AKP153 / E / R)? ¿Cambia con la versión de firmware?
-- [ ] ¿Tamaño exacto en píxeles de cada tecla y offsets dentro de la pantalla de 854 × 480?
-- [ ] ¿Hay eventos de pulsar y soltar por separado en protocol v1? (pyajazz y mirajazz no coinciden.)
-- [ ] ¿Qué son las posiciones 16–18 (6.ª columna)? ¿Son teclas físicas o solo zona de display?
+- [ ] ¿Tamaño exacto en píxeles de cada tecla y offsets dentro de la pantalla de 854 × 480? (resolución total confirmada en UI)
+- [x] Pulsar y soltar llegan por separado (`01`/`00` en el byte 10), verificado en el AKP153E (protocolo v3). Pendiente en v1.
+- [x] Posiciones 16–18: franja vertical solo de imagen, sin botón (usuario + captura).
 - [ ] ¿Cómo se trocea la imagen tras `BAT` (longitud, índice, tamaño de cada trozo)?
 - [ ] ¿Qué comandos de `SDLibrary1` no aparecen en los proyectos de la comunidad?
 - [ ] Licencias de mirajazz y ajazz-sdk antes de decidir si se usan como dependencia.
 - [ ] Lenguaje y licencia definitivos del proyecto.
+- [ ] Significado de cada byte de `QUCMD` (`11 11 00 11 00 11` en el arranque).
+- [ ] Bytes de apagado/encendido de pantalla (`devsleep`, "Automatic screen off") y si `HAN` sigue vigente en v3: capturar con USBPcap.
+- [ ] Analizar la `SDLibrary1.dll` instalada (3.10.195), que es la que genera el tráfico capturado.

@@ -64,6 +64,14 @@ off: 0  1  2  3  4  5  6  7  8  9  10 11 12 13 …
 
 > Nota sobre `sendPicSizeCommand` y `sendSettingsPackHead`: construyen el búfer con el report ID en la posición 0 (`maxPacket+1` bytes) y lo escriben directamente, sin pasar por la cola. Por eso en el ensamblado aparecen offsets +1 respecto a esta tabla (`BAT` en 6–8, tamaño en 11–12, tecla en 13). El log interno del fabricante lo confirma: *«enviar tamaño de los datos del icono — n.º de tecla, tamaño, byte alto, byte bajo»*.
 
+### 2.1 `QUCMD` (estático + captura)
+
+- `SDDevice::getQUCMDCommand(u8 a, u8 b, u8 c, u8 d, u8 e)` (`0x18001dd00`, SDLibrary1 v1.0.25.609) construye `CRT\0\0QUCMD` y coloca los 5 parámetros en los **bytes 10–14**. Mensaje de log: «发送 QUCMD 命令» («enviar comando QUCMD»). Solo se invoca desde la metallamada Qt (`qt_static_metacall`), es decir, es un *slot* que la aplicación dispara por señal (**estático**).
+- En la captura de la versión instalada (3.10.195) hay **6** bytes de parámetros (`11 11 00 11 00 11`, bytes 10–15). La DLL instalada (más nueva) añade un sexto parámetro (**captura**).
+- El ejecutable principal también monta a mano `CRT\0\0QUCMD` con **un solo byte** (byte 10 = booleano) en el código de ajustes de LED, junto a «Led Switch» y `DeviceLedOn/%1` (`0x1400270e0`). Esa vía es para modelos con tira RGB, no para el AKP153E (**estático**).
+- **Significado de cada byte: pendiente.** Hipótesis: banderas de configuración del dispositivo (`0x11` = activado, `0x00` = desactivado).
+- **Para el driver:** repetir exactamente `11 11 00 11 00 11` en el arranque, como hace el software oficial. Probar a omitirlo o a cambiar valores solo con aprobación explícita y documentándolo antes (regla 4).
+
 ### Secuencia para poner una imagen en una tecla (estático + patrón)
 
 1. `CRT BAT` con el tamaño N del JPEG y el índice de la tecla.
@@ -78,7 +86,7 @@ Al abrir el dispositivo (`hid_open_path`), el software envía, sin esperar respu
 
 1. `CRT..DIS`
 2. `CRT..LIG` + `19` (brillo 25)
-3. **`CRT..QUCMD` + `11 11 00 11 00 11`** (bytes 5–9 = `QUCMD`, 10–15 = parámetros; significado pendiente)
+3. **`CRT..QUCMD` + `11 11 00 11 00 11`** (bytes 5–9 = `QUCMD`, 10–15 = parámetros; ver §2.1)
 4. `CRT..LIG` + `19`
 5. `CRT..CLE` + `FF`
 6. 18 × (`CRT..BAT` + tamaño + tecla, y el JPEG en trozos), en orden 13,10,7,4,1,14,11,8,5,2,15,12,9,6,3,16,17,18
@@ -133,7 +141,7 @@ Además:
 - [ ] Valores de pulsar y soltar en el byte 10 y mapa de índices de tecla.
 - [ ] Control de flujo: ¿cuándo espera el software un `ACK` (QWaitCondition en `this+0xd8`)?
 - [x] Verificado con captura (Frida): trama, `BAT`/`STP`, `CLE FF`, `LIG`, `DIS`, `CONNECT`, eventos de tecla, VID/PID.
-- [ ] Significado de `QUCMD 11 11 00 11 00 11`.
+- [ ] Significado de cada byte de `QUCMD` (estructura conocida, §2.1) y su emisor en la versión instalada.
 - [ ] Flujo de apagado y encendido de pantalla (`HAN`/`DIS`) y de cierre del software.
 - [ ] Confirmar las teclas 3, 10 y 15 en una captura sin pérdidas.
 

@@ -55,6 +55,9 @@ La lista completa de los 335 símbolos de estas clases se genera en `work/<fecha
 | `0x1800210b0` | `readDataFromHidDevice` | Parser de entrada (tecla en 9, estado en 10) |
 | `0x1800267c0` | `writeDataToHidDevice` | Troceado en bloques de `maxPacket` + report ID |
 | `0x18003ee70` | `FUN_18003ee70` (sin símbolo) | Lista blanca de modelos por cadena de producto |
+| `0x18001dd00` | `SDDevice::getQUCMDCommand` | `CRT..QUCMD` + 5 parámetros en los bytes 10–14 |
+| `0x180019b60` | `SDDevice::addQUCMDCommand` | Encola el anterior (slot Qt, se invoca desde `qt_static_metacall` @ `0x18014c4ad`) |
+| `0x180023f50` | `SDDevice::sendQUCMDCommand` | Envío inmediato (slot Qt, `0x18014c5e3`) |
 
 El resultado está consolidado en [../protocol.md](../protocol.md).
 
