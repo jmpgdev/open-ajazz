@@ -68,3 +68,9 @@ Nota: Ghidra no llegó a cargar `SDLibrary1.pdb` ("load state unknown"). Los nom
 1. Abrir `SDLibrary1.dll` con su `.pdb` (rea, o Ghidra en una VM) y descompilar, en este orden: `addHandshakePack`, `addAdjustBrightnessPack`, `addClearCommand`, `sendPicSizeCommand`, `insertSettings`, `addFinishCommand`, `readDataFromHidDevice` y `getMaxPacket`.
 2. Localizar la tabla de modelos (`AKP153`, `AKP153E`, …) y su relación con VID, PID, tamaño de paquete y número de teclas.
 3. Documentar los bytes exactos en `docs/protocol.md`.
+
+## Versión instalada (3.10.195)
+
+- `SDLibrary1.dll` instalada: misma `FileVersion` 1.0.25.0609, pero otra compilación (SHA-256 `85e572c63743966b…`, PDB GUID `4734c666-…`, age 8). Ambas exportan los mismos métodos `add*/send*/get*` de `SDDevice`.
+- `getQUCMDCommand` @ `0x18001de80`, `addQUCMDCommand` @ `0x180019d70` y `sendQUCMDCommand` @ `0x180024190`: el código es idéntico al de la versión del instalador, con las direcciones desplazadas.
+

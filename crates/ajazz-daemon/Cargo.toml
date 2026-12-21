@@ -1,0 +1,29 @@
+[package]
+name = "ajazz-daemon"
+description = "Daemon ligero para AJAZZ Stream Dock: escenas, páginas, acciones y widgets"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ajazzd"
+path = "src/main.rs"
+
+[dependencies]
+ajazz-proto.workspace = true
+ajazz-hid.workspace = true
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+imageproc = { version = "0.25", default-features = false }
+ab_glyph = "0.2"
+enigo = "0.3"
+open = "5"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+log = "0.4"
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+ctrlc = "3"
+hidapi = "2"

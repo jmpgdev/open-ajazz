@@ -79,6 +79,29 @@ Las piezas clave son `SDLibrary1.dll` y su `.pdb` (los símbolos facilitan mucho
 | 5. Prototipo | CLI mínima: enumerar, brillo, poner imagen, leer teclas |
 | 6. Daemon | Servicio residente con perfiles, acciones y configuración en ficheros |
 
+## Compilar y usar
+
+Requiere Rust estable (`rustup`). En macOS con el `rustup` de Homebrew, añade `/opt/homebrew/opt/rustup/bin` al `PATH`.
+
+```bash
+cargo build --release
+cargo test --workspace
+```
+
+```bash
+./target/release/ajazzd --list                     # ¿se detecta el dispositivo?
+./target/release/ajazzd --calibrate                # número en cada tecla, para ajustar tamaño y rotación
+./target/release/ajazzd crates/ajazz-daemon/examples/config.toml
+```
+
+Por defecto la configuración se lee de `~/.config/ajazz/config.toml`. El ejemplo comentado está en [crates/ajazz-daemon/examples/config.toml](crates/ajazz-daemon/examples/config.toml). En macOS, los atajos de teclado necesitan permiso de **Accesibilidad** para el terminal o el binario.
+
+| Crate | Función |
+|---|---|
+| `ajazz-proto` | Codificación del protocolo, sin E/S (probada con paquetes capturados) |
+| `ajazz-hid` | Transporte hidapi: un manejador para escribir y otro para leer |
+| `ajazz-daemon` (`ajazzd`) | Escenas, páginas, carpetas, acciones, widgets y redibujado incremental |
+
 ## Trabajo previo (créditos)
 
 Este proyecto se apoya en el trabajo de la comunidad. Revisaremos sus licencias antes de reutilizar nada:

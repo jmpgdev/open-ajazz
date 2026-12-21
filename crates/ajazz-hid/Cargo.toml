@@ -1,0 +1,13 @@
+[package]
+name = "ajazz-hid"
+description = "Transporte HID (hidapi) para los AJAZZ Stream Dock"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+ajazz-proto.workspace = true
+thiserror.workspace = true
+hidapi = { version = "2", features = ["macos-shared-device"] }
+log = "0.4"

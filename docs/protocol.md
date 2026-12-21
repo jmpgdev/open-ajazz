@@ -67,7 +67,7 @@ off: 0  1  2  3  4  5  6  7  8  9  10 11 12 13 …
 ### 2.1 `QUCMD` (estático + captura)
 
 - `SDDevice::getQUCMDCommand(u8 a, u8 b, u8 c, u8 d, u8 e)` (`0x18001dd00`, SDLibrary1 v1.0.25.609) construye `CRT\0\0QUCMD` y coloca los 5 parámetros en los **bytes 10–14**. Mensaje de log: «发送 QUCMD 命令» («enviar comando QUCMD»). Solo se invoca desde la metallamada Qt (`qt_static_metacall`), es decir, es un *slot* que la aplicación dispara por señal (**estático**).
-- En la captura de la versión instalada (3.10.195) hay **6** bytes de parámetros (`11 11 00 11 00 11`, bytes 10–15). La DLL instalada (más nueva) añade un sexto parámetro (**captura**).
+- En la captura hay **6** bytes no nulos tras `QUCMD` (`11 11 00 11 00 11`, bytes 10–15) (**captura**). La `SDLibrary1.dll` **instalada** (misma versión 1.0.25.0609, otra compilación, SHA-256 `85e572c6…`) construye el comando exactamente igual, con **5** parámetros en 10–14 (`0x18001de80`) (**estático**). El byte 15 lo pone otro emisor: probablemente el ejecutable principal instalado, que no está analizado (*hipótesis*).
 - El ejecutable principal también monta a mano `CRT\0\0QUCMD` con **un solo byte** (byte 10 = booleano) en el código de ajustes de LED, junto a «Led Switch» y `DeviceLedOn/%1` (`0x1400270e0`). Esa vía es para modelos con tira RGB, no para el AKP153E (**estático**).
 - **Significado de cada byte: pendiente.** Hipótesis: banderas de configuración del dispositivo (`0x11` = activado, `0x00` = desactivado).
 - **Para el driver:** repetir exactamente `11 11 00 11 00 11` en el arranque, como hace el software oficial. Probar a omitirlo o a cambiar valores solo con aprobación explícita y documentándolo antes (regla 4).

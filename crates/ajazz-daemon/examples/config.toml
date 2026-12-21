@@ -1,0 +1,285 @@
+# Configuración de ejemplo de ajazzd: réplica de las escenas de la app oficial.
+#
+# Rejilla: row 0–2 (de arriba abajo), col 0–4 (de izquierda a derecha).
+# Franja derecha: cell 0–2 (de arriba abajo), solo widgets/imágenes.
+# Rutas relativas (icon, open, play_audio) se resuelven desde este fichero.
+
+[device]
+brightness = 25        # igual que la app oficial al arrancar
+brightness_step = 10
+jpeg_quality = 90
+# font = "/ruta/a/fuente.ttf"   # por defecto se busca una del sistema
+
+# Calibración (usa `ajazzd --calibrate`): tamaño y orientación de las imágenes.
+# [device.key_image]
+# width = 96
+# height = 96
+# rotate = 90
+# mirror = false
+
+# ───────────────────────── Escena 1 ─────────────────────────
+[[scene]]
+name = "Controller"
+
+[[scene.page]]
+
+[[scene.page.key]]
+row = 0
+col = 0
+title = "Navegador"
+bg = "#1a73e8"
+action = { type = "website", url = "https://duckduckgo.com" }
+
+[[scene.page.key]]
+row = 0
+col = 1
+title = "Calculadora"
+bg = "#e8590c"
+action = { type = "open_app", app = "Calculator" }
+
+[[scene.page.key]]
+row = 0
+col = 2
+title = "Captura"
+bg = "#2b8a3e"
+action = { type = "hotkey", keys = "cmd+shift+4" }
+
+[[scene.page.key]]
+row = 1
+col = 0
+title = "Silencio"
+bg = "#495057"
+alt = { title = "Sonido", bg = "#c92a2a" }
+action = { type = "toggle", a = { type = "multimedia", key = "mute" }, b = { type = "multimedia", key = "mute" } }
+
+[[scene.page.key]]
+row = 1
+col = 1
+title = "Firma"
+bg = "#7048e8"
+action = { type = "text", text = "Un saludo,\n" }
+
+[[scene.page.key]]
+row = 1
+col = 2
+title = "Apps"
+bg = "#343a40"
+[scene.page.key.action]
+type = "folder"
+  [[scene.page.key.action.key]]
+  row = 1
+  col = 1
+  title = "Terminal"
+  bg = "#212529"
+  action = { type = "open_app", app = "Terminal" }
+  [[scene.page.key.action.key]]
+  row = 1
+  col = 2
+  title = "Notas"
+  bg = "#fab005"
+  fg = "#000000"
+  action = { type = "open_app", app = "Notes" }
+
+[[scene.page.key]]
+row = 2
+col = 0
+title = "Brillo −"
+bg = "#1864ab"
+action = { type = "brightness", mode = "down" }
+
+[[scene.page.key]]
+row = 2
+col = 1
+title = "Brillo +"
+bg = "#e67700"
+action = { type = "brightness", mode = "up" }
+
+[[scene.page.key]]
+row = 2
+col = 2
+title = "Dormir"
+bg = "#000000"
+action = { type = "sleep" }
+
+[[scene.page.key]]
+row = 2
+col = 3
+widget = { type = "page_indicator" }
+
+[[scene.page.key]]
+row = 2
+col = 4
+title = "Escena →"
+bg = "#2f9e44"
+action = { type = "scene_shift", scene = "Música" }
+
+[[scene.page.strip]]
+cell = 0
+bg = "#f8f9fa"
+fg = "#c92a2a"
+widget = { type = "date" }
+
+[[scene.page.strip]]
+cell = 1
+widget = { type = "note", text = "Hola" }
+
+[[scene.page.strip]]
+cell = 2
+widget = { type = "clock" }
+
+# ───────────────────────── Escena 2 ─────────────────────────
+[[scene]]
+name = "Webs favoritas"
+
+[[scene.page]]
+
+[[scene.page.key]]
+row = 0
+col = 0
+title = "YouTube"
+bg = "#c92a2a"
+action = { type = "website", url = "https://www.youtube.com" }
+
+[[scene.page.key]]
+row = 0
+col = 1
+title = "Wikipedia"
+bg = "#343a40"
+action = { type = "website", url = "https://es.wikipedia.org" }
+
+[[scene.page.key]]
+row = 0
+col = 2
+title = "GitHub"
+bg = "#212529"
+action = { type = "website", url = "https://github.com" }
+
+[[scene.page.key]]
+row = 2
+col = 4
+title = "Escena →"
+bg = "#2f9e44"
+action = { type = "scene_shift", scene = "Info" }
+
+# ───────────────────────── Escena 3 ─────────────────────────
+[[scene]]
+name = "Info"
+
+[[scene.page]]
+
+[[scene.page.key]]
+row = 0
+col = 0
+widget = { type = "clock", tz = "Asia/Hong_Kong", label = "Hong Kong" }
+
+[[scene.page.key]]
+row = 0
+col = 1
+widget = { type = "clock", tz = "Europe/London", label = "Londres" }
+
+[[scene.page.key]]
+row = 0
+col = 2
+widget = { type = "clock", tz = "America/New_York", label = "Nueva York" }
+
+[[scene.page.key]]
+row = 1
+col = 0
+title = "Crono"
+widget = { type = "timer" }
+
+[[scene.page.key]]
+row = 1
+col = 1
+title = "1 min"
+widget = { type = "countdown", seconds = 60 }
+
+[[scene.page.key]]
+row = 1
+col = 2
+bg = "#fab005"
+fg = "#000000"
+widget = { type = "note", text = "MEMO" }
+
+[[scene.page.key]]
+row = 2
+col = 4
+title = "Escena →"
+bg = "#2f9e44"
+action = { type = "scene_shift", scene = "Música" }
+
+[[scene.page.strip]]
+cell = 2
+widget = { type = "clock", seconds = true }
+
+# ───────────────────────── Escena 4 ─────────────────────────
+[[scene]]
+name = "Música"
+
+[[scene.page]]
+
+[[scene.page.key]]
+row = 0
+col = 1
+title = "Vol +"
+bg = "#e67700"
+action = { type = "multimedia", key = "volume_up" }
+
+[[scene.page.key]]
+row = 0
+col = 2
+title = "Vol −"
+bg = "#2b8a3e"
+action = { type = "multimedia", key = "volume_down" }
+
+[[scene.page.key]]
+row = 0
+col = 3
+title = "Silencio"
+bg = "#1864ab"
+action = { type = "multimedia", key = "mute" }
+
+[[scene.page.key]]
+row = 1
+col = 0
+title = "Stop"
+bg = "#e67700"
+action = { type = "multimedia", key = "stop" }
+
+[[scene.page.key]]
+row = 1
+col = 1
+title = "Anterior"
+bg = "#1864ab"
+action = { type = "multimedia", key = "previous" }
+
+[[scene.page.key]]
+row = 1
+col = 2
+title = "Play/Pausa"
+bg = "#1864ab"
+action = { type = "multimedia", key = "play_pause" }
+
+[[scene.page.key]]
+row = 1
+col = 3
+title = "Siguiente"
+bg = "#e67700"
+action = { type = "multimedia", key = "next" }
+
+[[scene.page.key]]
+row = 2
+col = 4
+title = "Escena →"
+bg = "#2f9e44"
+action = { type = "scene_shift", scene = "Controller" }
+
+[[scene.page.strip]]
+cell = 0
+bg = "#f8f9fa"
+fg = "#c92a2a"
+widget = { type = "date" }
+
+[[scene.page.strip]]
+cell = 2
+widget = { type = "clock", tz = "Asia/Hong_Kong", label = "Hong Kong" }

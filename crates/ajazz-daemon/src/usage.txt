@@ -1,0 +1,10 @@
+ajazzd — daemon ligero para AJAZZ Stream Dock
+
+Uso:
+  ajazzd [CONFIG]          arranca con CONFIG (por defecto ~/.config/ajazz/config.toml)
+  ajazzd --check [CONFIG]  valida la configuración y sale
+  ajazzd --list            lista los dispositivos compatibles conectados
+  ajazzd --calibrate [CONFIG]
+                           pinta el número de cada celda para calibrar tamaño y rotación
+
+Registro: RUST_LOG=debug ajazzd …
